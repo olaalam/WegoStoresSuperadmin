@@ -57,16 +57,16 @@ export default function Layout({ isRTL = false }) {
       <SidebarProvider dir={isRTL ? "rtl" : "ltr"}>
         <AppSidebar side={isRTL ? "right" : "left"} />
 
-        <main className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-background">
-          <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="flex h-14 items-center justify-between gap-2 px-4 sm:px-6">
+        <main className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100/80 dark:from-slate-950 dark:via-zinc-950 dark:to-slate-900">
+          <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
+            <div className="flex h-15 items-center justify-between gap-2 px-4 sm:px-6">
               {/* Left: Sidebar Trigger & Back Button */}
               <div className="flex items-center gap-2">
-                <SidebarTrigger />
+                <SidebarTrigger className="hover:bg-accent transition-transform duration-200 hover:scale-105 active:scale-95" />
                 {location.pathname !== "/" && (
                   <button
                     onClick={handleBack}
-                    className="p-1.5 rounded-md hover:bg-accent transition-colors"
+                    className="p-2 rounded-xl hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                     title="Go back"
                   >
                     {isRTL ? (
@@ -82,7 +82,7 @@ export default function Layout({ isRTL = false }) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={toggleTheme}
-                  className="rounded-full p-2 text-muted-foreground hover:text-primary hover:bg-accent transition-colors"
+                  className="rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                   title={theme === "dark" ? "Light Mode" : "Dark Mode"}
                 >
                   {theme === "dark" ? (
@@ -94,27 +94,32 @@ export default function Layout({ isRTL = false }) {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 rounded-full p-1 hover:bg-accent transition-colors">
-                      <UserCircle2 className="w-7 h-7 text-muted-foreground hover:text-primary" />
+                    <button className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 border border-transparent hover:border-border/70 hover:bg-accent/70 transition-all duration-200 cursor-pointer">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-900 to-slate-700 text-white shadow-sm">
+                        <UserCircle2 className="w-5 h-5" />
+                      </div>
                       {user?.name && (
-                        <span className="hidden sm:inline text-sm font-medium pr-1">
+                        <span className="hidden sm:inline text-sm font-semibold">
                           {user.name}
                         </span>
                       )}
                     </button>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-48 rounded-xl">
+                  <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg">
                     <DropdownMenuItem
-                      onClick={() => navigate("/profile")}
+                      onClick={() => navigate("/settings")}
                       className="cursor-pointer flex items-center gap-2"
                     >
                       <UserCircle2 size={16} />
-                      <span>Profile</span>
+                      <span>Settings</span>
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
-                      onClick={setLogout}
+                      onClick={() => {
+                        setLogout();
+                        navigate("/login", { replace: true });
+                      }}
                       className="cursor-pointer flex items-center gap-2 text-destructive focus:text-destructive"
                     >
                       <LogOut size={16} />
@@ -126,7 +131,7 @@ export default function Layout({ isRTL = false }) {
             </div>
           </header>
 
-          <div className="flex-1 p-4 sm:p-6">
+          <div className="flex-1 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-300">
             <Outlet />
           </div>
         </main>

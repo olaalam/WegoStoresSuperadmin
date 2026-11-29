@@ -49,18 +49,23 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
   };
 
   return (
-    <Sidebar side={side} variant="sidebar" collapsible="icon">
-      <SidebarHeader className="flex items-center justify-center py-5 border-b">
-        <Link to="/" className="flex items-center gap-2.5 px-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+    <Sidebar
+      side={side}
+      variant="sidebar"
+      collapsible="icon"
+      className="border-r border-slate-800/80 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900 text-slate-100"
+    >
+      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-slate-950/60">
+        <Link to="/" className="group flex items-center gap-3 px-2">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 to-black border border-white/15 text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
             <Store className="h-5 w-5" />
           </div>
           {open && (
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight leading-none">
+              <span className="text-lg font-black tracking-tight leading-none text-white">
                 WegoStores
               </span>
-              <span className="text-[11px] font-medium text-muted-foreground mt-0.5">
+              <span className="text-[11px] font-medium text-slate-400 mt-1">
                 Super Admin
               </span>
             </div>
@@ -68,10 +73,10 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="pt-3">
+      <SidebarContent className="pt-4 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-1 px-2">
+            <SidebarMenu className="space-y-1.5 px-2.5">
               {items.map((item) => {
                 const IconComponent = item.icon;
                 const hasSubItems = item.subItems?.length > 0;
@@ -97,17 +102,23 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                         <Link
                           to={targetUrl}
                           className={cn(
-                            "flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
+                            "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
                             open ? "justify-start" : "justify-center",
                             isActive
-                              ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                              ? "bg-gradient-to-r from-white/18 via-white/12 to-white/5 text-white font-semibold border border-white/15 shadow-md shadow-black/25"
+                              : "text-slate-400 hover:bg-white/8 hover:text-white hover:translate-x-1"
                           )}
                         >
                           {IconComponent ? (
-                            <IconComponent size={20} className="shrink-0" />
+                            <IconComponent
+                              size={19}
+                              className={cn(
+                                "shrink-0 transition-transform duration-200 group-hover:scale-110",
+                                isActive ? "text-white" : "text-slate-400 group-hover:text-white"
+                              )}
+                            />
                           ) : (
-                            <HelpCircle size={20} className="shrink-0" />
+                            <HelpCircle size={19} className="shrink-0" />
                           )}
                           {open && (
                             <>
@@ -116,7 +127,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                               </span>
                               {hasSubItems && (
                                 <span
-                                  className="ml-auto shrink-0 p-1 hover:bg-black/10 rounded-full"
+                                  className="ml-auto shrink-0 p-1 hover:bg-white/10 rounded-full transition-colors"
                                   onClick={(e) => {
                                     e.preventDefault();
                                     toggleMenu(item.title, e);
@@ -136,7 +147,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                     </SidebarMenuItem>
 
                     {hasSubItems && isOpen && open && (
-                      <div className="ml-6 mt-1 space-y-1">
+                      <div className="ml-6 mt-1 space-y-1 border-l border-white/10 pl-2">
                         {item.subItems.map((subItem) => {
                           const isSubActive =
                             location.pathname === subItem.url ||
@@ -149,10 +160,10 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                 <Link
                                   to={subItem.url}
                                   className={cn(
-                                    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all",
+                                    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200",
                                     isSubActive
-                                      ? "bg-primary/15 text-primary font-medium"
-                                      : "text-muted-foreground hover:bg-accent"
+                                      ? "bg-white/15 text-white font-medium"
+                                      : "text-slate-400 hover:bg-white/8 hover:text-white hover:translate-x-1"
                                   )}
                                 >
                                   {SubIcon && (
@@ -176,7 +187,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 text-center text-xs text-muted-foreground">
+      <SidebarFooter className="p-3 border-t border-white/10 bg-slate-950/80 text-center text-[11px] text-slate-500">
         {open && "WegoStores Admin v1.0"}
       </SidebarFooter>
     </Sidebar>

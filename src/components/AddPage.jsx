@@ -115,128 +115,6 @@ function ComboboxField({
   );
 }
 
-function MultiSelectField({
-  fieldItem,
-  value = [],
-  onChange,
-  hasError,
-  isOpen,
-  onOpenChange,
-}) {
-  const [searchVal, setSearchVal] = useState("");
-  const safeValue = Array.isArray(value) ? value : [];
-
-  const handleToggleOption = (optionValue) => {
-    const stringValue = String(optionValue);
-    const updatedValue = safeValue.includes(stringValue)
-      ? safeValue.filter((v) => v !== stringValue)
-      : [...safeValue, stringValue];
-
-    onChange(updatedValue);
-    fieldItem.onChange?.(updatedValue);
-  };
-
-  const filteredOptions = searchVal.trim()
-    ? fieldItem.options?.filter((o) =>
-        o.label.toLowerCase().includes(searchVal.toLowerCase())
-      )
-    : fieldItem.options;
-
-  return (
-    <div className="space-y-2">
-      <Popover
-        open={isOpen}
-        onOpenChange={(open) => {
-          onOpenChange(open);
-          if (!open) setSearchVal("");
-        }}
-      >
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            className={cn(
-              "w-full justify-between font-normal text-left h-10 bg-background",
-              hasError && "border-destructive text-destructive"
-            )}
-          >
-            {safeValue.length > 0
-              ? `${safeValue.length} selected`
-              : `Select ${fieldItem.label}...`}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="w-[var(--radix-popover-trigger-width)] p-0"
-          align="start"
-        >
-          <Command shouldFilter={false}>
-            <CommandInput
-              placeholder={`Search ${fieldItem.label}...`}
-              value={searchVal}
-              onValueChange={setSearchVal}
-            />
-            <CommandList>
-              <CommandEmpty>No results found.</CommandEmpty>
-              <CommandGroup>
-                {filteredOptions?.map((option) => {
-                  const isSelected = safeValue.includes(String(option.value));
-                  return (
-                    <CommandItem
-                      key={option.value}
-                      value={String(option.value)}
-                      onSelect={() => handleToggleOption(option.value)}
-                    >
-                      <div className="flex items-center gap-2 w-full cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => {}}
-                          className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
-                        />
-                        <span>{option.label}</span>
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-
-      {!fieldItem.hideSelectedValues && safeValue.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 p-2 border rounded-md bg-muted/30 max-h-32 overflow-y-auto">
-          {safeValue.map((val) => {
-            const option = fieldItem.options?.find(
-              (o) => String(o.value) === String(val)
-            );
-            return (
-              <span
-                key={val}
-                className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-sm shadow-sm"
-              >
-                {option ? option.label : val}
-                <button
-                  type="button"
-                  onClick={() => {
-                    const filtered = safeValue.filter((v) => v !== val);
-                    onChange(filtered);
-                    fieldItem.onChange?.(filtered);
-                  }}
-                  className="hover:bg-primary-foreground/20 rounded-full w-3 h-3 inline-flex items-center justify-center text-[10px] font-bold"
-                >
-                  ×
-                </button>
-              </span>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 const AddPage = ({
   title,
   apiUrl,
@@ -248,6 +126,7 @@ const AddPage = ({
   children,
   transformPayload,
   bypassIdInEdit = false,
+  useFormData = false,
 }) => {
   const isEdit =
     method?.toUpperCase() === "PUT" ||
@@ -276,14 +155,11 @@ const AddPage = ({
     url: apiUrl,
     method: "post",
     invalidateKeys,
-    successMessage: "Created successfully",
+    successMessage: "Saved successfully",
   });
 
   const updateMutation = useMutation({
-    url: (vars) =>
-      bypassIdInEdit
-        ? apiUrl
-        : `${apiUrl}/${vars.id}`,
+    url: (vars) => (bypassIdInEdit ? apiUrl : `${apiUrl}/${vars.id}`),
     method: method?.toLowerCase() === "patch" ? "patch" : "put",
     invalidateKeys,
     successMessage: "Updated successfully",
@@ -306,9 +182,7 @@ const AddPage = ({
     const addMatch = location.pathname.match(/^(\/.*?)\/add$/);
     if (addMatch) {
       navigate(addMatch[1], {
-        state: {
-          pageIndex: location.state?.fromPage,
-        },
+        state: { pageIndex: location.state?.fromPage },
       });
       return;
     }
@@ -325,20 +199,11 @@ const AddPage = ({
     fieldsRef.current = fields;
   }, [fields]);
 
-  const toBase64 = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
-
   const initialDataString = JSON.stringify(initialData);
 
   useEffect(() => {
     if (initialData) {
       const formattedData = { ...initialData };
-
       fieldsRef.current.forEach((field) => {
         if (field.type === "date" && initialData[field.name]) {
           try {
@@ -350,20 +215,40 @@ const AddPage = ({
           }
         }
       });
-
       reset(formattedData, { keepDirtyValues: true });
     }
-  }, [initialDataString, reset]);
+  }, [initialDataString, reset, initialData]);
+
+  const buildFormData = (obj) => {
+    const fd = new FormData();
+    Object.entries(obj).forEach(([key, val]) => {
+      if (val === undefined || val === null || val === "") return;
+      if (val instanceof File) {
+        fd.append(key, val);
+      } else if (typeof val === "object") {
+        fd.append(key, JSON.stringify(val));
+      } else {
+        fd.append(key, String(val));
+      }
+    });
+    return fd;
+  };
 
   const onSubmit = (data) => {
-    const payloadToSend = transformPayload ? transformPayload(data) : data;
+    const rawPayload = transformPayload ? transformPayload(data) : data;
+    const hasFile = Object.values(rawPayload || {}).some(
+      (v) => v instanceof File
+    );
+    const payloadToSend =
+      useFormData || hasFile ? buildFormData(rawPayload) : rawPayload;
 
     if (isEdit && method?.toUpperCase() === "POST") {
       postMutation.mutate(payloadToSend, {
         onSuccess: (res) => onSuccessAction?.(res),
       });
     } else if (isEdit) {
-      const itemId = initialData?.id || initialData?._id || data?.id || data?._id;
+      const itemId =
+        initialData?.id || initialData?._id || data?.id || data?._id;
       updateMutation.mutate(
         {
           id: itemId,
@@ -383,14 +268,14 @@ const AddPage = ({
   const isLoading = postMutation.isPending || updateMutation.isPending;
 
   return (
-    <Card className="mx-auto shadow-sm">
-      <CardHeader className="space-y-1">
+    <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
+      <CardHeader className="space-y-1 border-b border-border/50 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/60 dark:to-zinc-900/40">
         <CardTitle className="text-2xl font-bold tracking-tight capitalize">
           {isEdit ? `Edit ${title}` : `Add ${title}`}
         </CardTitle>
         <CardDescription>Fill in the required details below.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {fields.map((fieldItem) => (
@@ -413,32 +298,10 @@ const AddPage = ({
                   <Controller
                     name={fieldItem.name}
                     control={control}
-                    defaultValue={initialData?.[fieldItem.name] || ""}
+                    defaultValue={initialData?.[fieldItem.name] ?? ""}
                     rules={{ required: fieldItem.required }}
                     render={({ field: { onChange, value } }) => (
                       <ComboboxField
-                        fieldItem={fieldItem}
-                        value={value}
-                        onChange={onChange}
-                        hasError={!!errors[fieldItem.name]}
-                        isOpen={openCombobox[fieldItem.name] || false}
-                        onOpenChange={(isOpen) =>
-                          setOpenCombobox((prev) => ({
-                            ...prev,
-                            [fieldItem.name]: isOpen,
-                          }))
-                        }
-                      />
-                    )}
-                  />
-                ) : fieldItem.type === "multi-select" ? (
-                  <Controller
-                    name={fieldItem.name}
-                    control={control}
-                    defaultValue={initialData?.[fieldItem.name] || []}
-                    rules={{ required: fieldItem.required }}
-                    render={({ field: { onChange, value } }) => (
-                      <MultiSelectField
                         fieldItem={fieldItem}
                         value={value}
                         onChange={onChange}
@@ -458,44 +321,49 @@ const AddPage = ({
                     name={fieldItem.name}
                     control={control}
                     rules={{ required: isEdit ? false : fieldItem.required }}
-                    render={({ field: { onChange: formOnChange, value } }) => (
-                      <div className="space-y-3">
-                        <Input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              const base64 = await toBase64(file);
-                              formOnChange(base64);
-                              fieldItem.onChange?.(base64);
+                    render={({ field: { onChange: formOnChange, value } }) => {
+                      const previewUrl =
+                        value instanceof File
+                          ? URL.createObjectURL(value)
+                          : typeof value === "string"
+                            ? value
+                            : null;
+
+                      return (
+                        <div className="space-y-3">
+                          <Input
+                            type="file"
+                            accept={fieldItem.accept || "image/*"}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                formOnChange(file);
+                                fieldItem.onChange?.(file);
+                              }
+                            }}
+                            className={
+                              errors[fieldItem.name] ? "border-destructive" : ""
                             }
-                          }}
-                          className={
-                            errors[fieldItem.name] ? "border-destructive" : ""
-                          }
-                        />
-                        {value && (
-                          <div className="relative w-32 h-32 border rounded-lg overflow-hidden bg-muted">
-                            <img
-                              src={value}
-                              alt="Preview"
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-1">
-                              Current
+                          />
+                          {previewUrl && !previewUrl.endsWith(".pdf") && (
+                            <div className="relative w-28 h-28 border rounded-lg overflow-hidden bg-muted">
+                              <img
+                                src={previewUrl}
+                                alt="Preview"
+                                className="w-full h-full object-cover"
+                              />
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      );
+                    }}
                   />
                 ) : fieldItem.type === "switch" ? (
                   <div className="pt-1">
                     <Controller
                       name={fieldItem.name}
                       control={control}
-                      defaultValue={false}
+                      defaultValue={initialData?.[fieldItem.name] ?? true}
                       render={({ field: { onChange: formOnChange, value } }) => (
                         <Switch
                           checked={!!value}
@@ -507,6 +375,19 @@ const AddPage = ({
                       )}
                     />
                   </div>
+                ) : fieldItem.type === "textarea" ? (
+                  <textarea
+                    id={fieldItem.name}
+                    rows={3}
+                    placeholder={fieldItem.placeholder}
+                    {...register(fieldItem.name, {
+                      required: fieldItem.required,
+                    })}
+                    className={cn(
+                      "w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                      errors[fieldItem.name] && "border-destructive"
+                    )}
+                  />
                 ) : (
                   <Input
                     id={fieldItem.name}
@@ -552,7 +433,7 @@ const AddPage = ({
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full md:w-32"
+              className="w-full md:w-36 rounded-xl bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-800 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
             >
               {isLoading ? (
                 <>

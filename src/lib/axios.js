@@ -1,12 +1,18 @@
 import axios from "axios";
 
+const rawApiUrl =
+  import.meta.env.VITE_API_URL || "https://super.wegostores.com/api";
+const baseURL = /^https?:\/\//i.test(rawApiUrl)
+  ? rawApiUrl
+  : `https://${rawApiUrl}`;
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
+  baseURL,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  timeout: 15000,
+  timeout: 20000,
 });
 
 api.interceptors.request.use(
@@ -14,6 +20,9 @@ api.interceptors.request.use(
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
     }
     return config;
   },
@@ -25,9 +34,33 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
+      localStorage.removeItem("wego-auth-storage");
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.startsWith("/login")
+      ) {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }
 );
+
+export function extractApiError(error, fallback = "Something went wrong") {
+  const errData = error?.response?.data?.error;
+  if (errData) {
+    if (Array.isArray(errData.details) && errData.details.length > 0) {
+      return errData.details.map((d) => `${d.field}: ${d.message}`).join(" | ");
+    }
+    if (typeof errData.message === "string" && errData.message) {
+      return errData.message;
+    }
+  }
+  return (
+    error?.response?.data?.message ||
+    error?.message ||
+    fallback
+  );
+}
 
 export default api;

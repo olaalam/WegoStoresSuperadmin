@@ -4,11 +4,7 @@ import { persist } from "zustand/middleware";
 export const useAuthStore = create(
   persist(
     (set) => ({
-      user: {
-        name: "Super Admin",
-        email: "admin@wegostores.com",
-        role: "super_admin",
-      },
+      user: null,
       token: localStorage.getItem("token") || null,
 
       setAuth: (user, token) => {

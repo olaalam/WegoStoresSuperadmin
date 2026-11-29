@@ -3,26 +3,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import api from "@/lib/axios";
-
-function getErrorMessage(error, fallback) {
-  return (
-    error?.response?.data?.message ||
-    error?.response?.data?.error ||
-    error?.message ||
-    fallback
-  );
-}
+import api, { extractApiError } from "@/lib/axios";
 
 /**
  * Custom mutation hook (POST / PUT / PATCH) wrapping TanStack Query, Axios, and Sonner.
- *
- * @param {Object} config
- * @param {string|Function} config.url - Endpoint string or `(variables) => string`
- * @param {string} [config.method="post"] - HTTP method ("post" | "put" | "patch")
- * @param {Array} [config.invalidateKeys=[]] - Query keys to invalidate on success
- * @param {string} [config.successMessage] - Optional toast message on success
- * @param {string} [config.errorMessage="Something went wrong"] - Fallback toast message on error
  */
 export function useMutation({
   url,
@@ -40,7 +24,10 @@ export function useMutation({
     mutationFn: async (variables) => {
       const endpoint = typeof url === "function" ? url(variables) : url;
       const payload =
-        variables && typeof variables === "object" && "data" in variables
+        variables &&
+        typeof variables === "object" &&
+        !(variables instanceof FormData) &&
+        "data" in variables
           ? variables.data
           : variables;
 
@@ -54,14 +41,15 @@ export function useMutation({
         });
       });
 
-      if (successMessage) {
-        toast.success(successMessage);
+      const msg = data?.data?.message || successMessage;
+      if (msg) {
+        toast.success(msg);
       }
 
       onSuccess?.(data, variables, context);
     },
     onError: (error, variables, context) => {
-      toast.error(getErrorMessage(error, errorMessage));
+      toast.error(extractApiError(error, errorMessage));
       onError?.(error, variables, context);
     },
     ...options,

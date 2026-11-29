@@ -3,25 +3,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import api from "@/lib/axios";
-
-function getErrorMessage(error, fallback) {
-  return (
-    error?.response?.data?.message ||
-    error?.response?.data?.error ||
-    error?.message ||
-    fallback
-  );
-}
+import api, { extractApiError } from "@/lib/axios";
 
 /**
  * Custom DELETE hook wrapping TanStack Query, Axios, and Sonner.
- *
- * @param {Object} config
- * @param {string|Function} config.url - Endpoint string or `(idOrVars) => string`
- * @param {Array} [config.invalidateKeys=[]] - Query keys to invalidate on success
- * @param {string} [config.successMessage="Deleted successfully"] - Toast message on success
- * @param {string} [config.errorMessage="Failed to delete"] - Fallback toast message on error
  */
 export function useDelete({
   url,
@@ -53,14 +38,11 @@ export function useDelete({
         });
       });
 
-      if (successMessage) {
-        toast.success(successMessage);
-      }
-
+      toast.success(data?.data?.message || successMessage);
       onSuccess?.(data, variables, context);
     },
     onError: (error, variables, context) => {
-      toast.error(getErrorMessage(error, errorMessage));
+      toast.error(extractApiError(error, errorMessage));
       onError?.(error, variables, context);
     },
     ...options,
