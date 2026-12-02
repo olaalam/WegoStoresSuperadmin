@@ -95,16 +95,16 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Dark Gradient Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-900 p-6 sm:p-8 text-white shadow-xl border border-white/10">
-        <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/5 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-black via-neutral-900 to-zinc-700 p-6 sm:p-8 text-white shadow-xl border border-white/10">
+        <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-zinc-400/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col gap-3 max-w-2xl">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-zinc-200 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5" />
             WegoStores Super Admin
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
             Control Center Overview
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
@@ -125,7 +125,7 @@ export default function Dashboard() {
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     {stat.title}
                   </CardTitle>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white shadow-sm transition-transform duration-300 group-hover:scale-110">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-black via-neutral-800 to-zinc-600 text-white shadow-sm transition-transform duration-300 group-hover:scale-110">
                     <Icon className="h-4 w-4" />
                   </div>
                 </CardHeader>
@@ -146,7 +146,9 @@ export default function Dashboard() {
 
       {/* Quick Actions */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold tracking-tight">Quick Access</h2>
+        <h2 className="w-fit text-lg font-extrabold tracking-tight bg-gradient-to-r from-black via-neutral-700 to-neutral-400 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
+          Quick Access
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {quickLinks.map((item) => {
             const Icon = item.icon;
@@ -154,7 +156,7 @@ export default function Dashboard() {
               <Link
                 key={item.title}
                 to={item.to}
-                className="group flex items-center justify-between rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:bg-gradient-to-r hover:from-slate-950 hover:to-slate-900 hover:text-white hover:border-slate-800"
+                className="group flex items-center justify-between rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:bg-gradient-to-r hover:from-black hover:via-neutral-900 hover:to-zinc-700 hover:text-white hover:border-zinc-700"
               >
                 <div className="flex items-center gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors duration-300 group-hover:bg-white/15 group-hover:text-white">

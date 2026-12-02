@@ -361,12 +361,12 @@ export default function GenericDataTable({
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-border/60">
         <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 via-zinc-800 to-slate-700 text-white shadow-md sm:h-12 sm:w-12">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-black via-neutral-800 to-zinc-600 text-white shadow-md sm:h-12 sm:w-12">
             <span className="text-xl font-black uppercase">{title?.[0]}</span>
           </div>
 
           <div className="space-y-0.5">
-            <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+            <h2 className="w-fit truncate text-lg font-extrabold tracking-tight sm:text-xl bg-gradient-to-r from-black via-neutral-700 to-neutral-400 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
               {title}
             </h2>
             <p className="text-xs text-muted-foreground font-medium">
@@ -440,7 +440,7 @@ export default function GenericDataTable({
           {onAdd && (
             <Button
               onClick={onAdd}
-              className="h-10 rounded-xl font-semibold bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-800 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 gap-2 shrink-0 cursor-pointer"
+              className="h-10 rounded-xl font-semibold bg-gradient-to-r from-black via-neutral-800 to-zinc-600 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 gap-2 shrink-0 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add New</span>

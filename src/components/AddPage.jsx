@@ -270,7 +270,7 @@ const AddPage = ({
   return (
     <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
       <CardHeader className="space-y-1 border-b border-border/50 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/60 dark:to-zinc-900/40">
-        <CardTitle className="text-2xl font-bold tracking-tight capitalize">
+        <CardTitle className="text-2xl font-extrabold tracking-tight capitalize bg-gradient-to-r from-neutral-950 via-zinc-700 to-zinc-500 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
           {isEdit ? `Edit ${title}` : `Add ${title}`}
         </CardTitle>
         <CardDescription>Fill in the required details below.</CardDescription>

@@ -46,7 +46,7 @@ export default function Layout({ isRTL = false }) {
     }
 
     if (window.history.length <= 2) {
-      navigate("/");
+      navigate("/admin");
     } else {
       navigate(-1);
     }
@@ -63,7 +63,7 @@ export default function Layout({ isRTL = false }) {
               {/* Left: Sidebar Trigger & Back Button */}
               <div className="flex items-center gap-2">
                 <SidebarTrigger className="hover:bg-accent transition-transform duration-200 hover:scale-105 active:scale-95" />
-                {location.pathname !== "/" && (
+                {location.pathname !== "/admin" && (
                   <button
                     onClick={handleBack}
                     className="p-2 rounded-xl hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
@@ -95,7 +95,7 @@ export default function Layout({ isRTL = false }) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 border border-transparent hover:border-border/70 hover:bg-accent/70 transition-all duration-200 cursor-pointer">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-900 to-slate-700 text-white shadow-sm">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-black via-neutral-800 to-zinc-600 text-white shadow-sm">
                         <UserCircle2 className="w-5 h-5" />
                       </div>
                       {user?.name && (

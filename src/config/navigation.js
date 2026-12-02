@@ -15,7 +15,7 @@ import {
 export const adminNavItems = [
   {
     title: "Dashboard",
-    url: "/",
+    url: "/admin",
     icon: LayoutDashboard,
   },
   {

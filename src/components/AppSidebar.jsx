@@ -53,19 +53,19 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       side={side}
       variant="sidebar"
       collapsible="icon"
-      className="border-r border-slate-800/80 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900 text-slate-100"
+      className="border-r border-white/10 bg-gradient-to-b from-black via-neutral-950 to-zinc-900 text-zinc-100"
     >
-      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-slate-950/60">
-        <Link to="/" className="group flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 to-black border border-white/15 text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
+      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-transparent">
+        <Link to="/admin" className="group flex items-center gap-3 px-2">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-neutral-700 via-neutral-900 to-black border border-white/20 text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
             <Store className="h-5 w-5" />
           </div>
           {open && (
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight leading-none text-white">
+              <span className="text-lg font-black tracking-tight leading-none bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
                 WegoStores
               </span>
-              <span className="text-[11px] font-medium text-slate-400 mt-1">
+              <span className="text-[11px] font-medium text-zinc-400 mt-1">
                 Super Admin
               </span>
             </div>
@@ -73,7 +73,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="pt-4 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900">
+      <SidebarContent className="pt-4 bg-transparent">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1.5 px-2.5">
@@ -83,8 +83,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                 const isOpen = openMenus.includes(item.title);
 
                 const isActive =
-                  item.url === "/"
-                    ? location.pathname === "/"
+                  item.url === "/admin"
+                    ? location.pathname === "/admin"
                     : location.pathname === item.url ||
                       location.pathname.startsWith(`${item.url}/`) ||
                       item.subItems?.some((sub) =>
@@ -105,8 +105,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                             "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
                             open ? "justify-start" : "justify-center",
                             isActive
-                              ? "bg-gradient-to-r from-white/18 via-white/12 to-white/5 text-white font-semibold border border-white/15 shadow-md shadow-black/25"
-                              : "text-slate-400 hover:bg-white/8 hover:text-white hover:translate-x-1"
+                              ? "bg-gradient-to-r from-white/20 via-zinc-400/15 to-white/5 text-white font-semibold border border-white/15 shadow-md shadow-black/30"
+                              : "text-zinc-400 hover:bg-white/10 hover:text-white hover:translate-x-1"
                           )}
                         >
                           {IconComponent ? (
@@ -187,7 +187,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-white/10 bg-slate-950/80 text-center text-[11px] text-slate-500">
+      <SidebarFooter className="p-3 border-t border-white/10 bg-transparent text-center text-[11px] text-zinc-400">
         {open && "WegoStores Admin v1.0"}
       </SidebarFooter>
     </Sidebar>

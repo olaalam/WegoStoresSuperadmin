@@ -101,7 +101,9 @@ export default function PaymobSettings() {
   return (
     <Card className="max-w-3xl mx-auto shadow-sm">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Paymob Settings</CardTitle>
+        <CardTitle className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-neutral-950 via-zinc-700 to-zinc-500 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
+          Paymob Settings
+        </CardTitle>
         <CardDescription>
           Configure Paymob payment gateway credentials and callback URL.
         </CardDescription>

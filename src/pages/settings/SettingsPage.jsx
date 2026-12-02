@@ -52,7 +52,9 @@ export default function SettingsPage() {
   return (
     <Card className="max-w-xl mx-auto shadow-sm">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">General Settings</CardTitle>
+        <CardTitle className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-neutral-950 via-zinc-700 to-zinc-500 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
+          General Settings
+        </CardTitle>
         <CardDescription>
           Manage global Super Admin configuration.
         </CardDescription>
