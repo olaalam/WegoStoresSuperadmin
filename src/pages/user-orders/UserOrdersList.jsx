@@ -70,6 +70,16 @@ export default function UserOrdersList() {
     { accessorKey: "package_name", header: "Package" },
     { accessorKey: "price", header: "Price" },
     {
+      accessorKey: "payment_method",
+      header: "Payment Method",
+      cell: ({ row }) => {
+        const method = row.original.payment_method_id;
+        if (method && typeof method === "object") return method.name || "-";
+        if (row.original.payment_method) return row.original.payment_method;
+        return "-";
+      },
+    },
+    {
       accessorKey: "receipt",
       header: "Receipt",
       cell: ({ row }) =>

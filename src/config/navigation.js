@@ -9,6 +9,7 @@ import {
   CreditCard,
   Landmark,
   Settings,
+  Palette,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -61,5 +62,10 @@ export const adminNavItems = [
     title: "Settings",
     url: "/settings",
     icon: Settings,
+  },
+  {
+    title: "Themes",
+    url: "/themes",
+    icon: Palette,
   },
 ];

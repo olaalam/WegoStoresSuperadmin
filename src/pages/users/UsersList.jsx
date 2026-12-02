@@ -32,6 +32,11 @@ export default function UsersList() {
     { accessorKey: "wallet", header: "Wallet" },
     { accessorKey: "orders_count", header: "Orders" },
     {
+      accessorKey: "date_blocked",
+      header: "Blocked",
+      cell: ({ row }) => row.original.date_blocked || "-",
+    },
+    {
       accessorKey: "end_date",
       header: "Subscription End",
       cell: ({ row }) => row.original.end_date || "-",

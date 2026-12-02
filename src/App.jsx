@@ -18,6 +18,8 @@ import PaymentMethodsList from "@/pages/payment-methods/PaymentMethodsList";
 import PaymentMethodForm from "@/pages/payment-methods/PaymentMethodForm";
 import PaymobSettings from "@/pages/paymob/PaymobSettings";
 import SettingsPage from "@/pages/settings/SettingsPage";
+import ThemesList from "@/pages/themes/ThemesList";
+import ThemeForm from "@/pages/themes/ThemeForm";
 
 function App() {
   return (
@@ -62,6 +64,11 @@ function App() {
           {/* Paymob & General Settings */}
           <Route path="/paymob" element={<PaymobSettings />} />
           <Route path="/settings" element={<SettingsPage />} />
+
+          {/* Themes */}
+          <Route path="/themes" element={<ThemesList />} />
+          <Route path="/themes/add" element={<ThemeForm />} />
+          <Route path="/themes/edit/:id" element={<ThemeForm />} />
         </Route>
       </Route>
 

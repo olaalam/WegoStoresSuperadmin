@@ -12,6 +12,7 @@ export default function UserOrderForm() {
 
   const users = listsRes?.data?.users || [];
   const packages = listsRes?.data?.packages || [];
+  const paymentMethods = listsRes?.data?.payment_methods || [];
 
   const fields = [
     {
@@ -40,6 +41,22 @@ export default function UserOrderForm() {
       type: "number",
       required: true,
       placeholder: "299.00",
+    },
+    {
+      name: "payment_method_id",
+      label: "Payment Method",
+      type: "select",
+      required: false,
+      options: paymentMethods.map((method) => ({
+        label: method.name,
+        value: method.id,
+      })),
+    },
+    {
+      name: "payment_method",
+      label: "Payment Type",
+      required: false,
+      placeholder: "manuel",
     },
     {
       name: "receipt",
