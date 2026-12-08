@@ -10,6 +10,8 @@ import {
   Landmark,
   Settings,
   Palette,
+  Layers,
+  Blocks,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -68,4 +70,14 @@ export const adminNavItems = [
     url: "/themes",
     icon: Palette,
   },
+  {
+    title: "Sections",
+    url: "/sections",
+    icon: Layers,
+  },
+  // {
+  //   title: "Section Themes",
+  //   url: "/section-themes",
+  //   icon: Blocks,
+  // },
 ];

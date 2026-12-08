@@ -21,6 +21,10 @@ import PaymobSettings from "@/pages/paymob/PaymobSettings";
 import SettingsPage from "@/pages/settings/SettingsPage";
 import ThemesList from "@/pages/themes/ThemesList";
 import ThemeForm from "@/pages/themes/ThemeForm";
+import SectionsList from "@/pages/sections/SectionsList";
+import SectionForm from "@/pages/sections/SectionForm";
+import SectionThemesList from "@/pages/section-themes/SectionThemesList";
+import SectionThemeForm from "@/pages/section-themes/SectionThemeForm";
 
 function App() {
   return (
@@ -71,6 +75,19 @@ function App() {
           <Route path="/themes" element={<ThemesList />} />
           <Route path="/themes/add" element={<ThemeForm />} />
           <Route path="/themes/edit/:id" element={<ThemeForm />} />
+
+          {/* Sections */}
+          <Route path="/sections" element={<SectionsList />} />
+          <Route path="/sections/add" element={<SectionForm />} />
+          <Route path="/sections/edit/:id" element={<SectionForm />} />
+
+          {/* Section Themes */}
+          <Route path="/section-themes" element={<SectionThemesList />} />
+          <Route path="/section-themes/add" element={<SectionThemeForm />} />
+          <Route
+            path="/section-themes/edit/:id"
+            element={<SectionThemeForm />}
+          />
         </Route>
       </Route>
 
