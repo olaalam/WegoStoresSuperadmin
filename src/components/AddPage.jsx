@@ -27,6 +27,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 function ComboboxField({
@@ -107,6 +108,107 @@ function ComboboxField({
                   {option.label}
                 </CommandItem>
               ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MultiSelectField({
+  fieldItem,
+  value,
+  onChange,
+  hasError,
+  isOpen,
+  onOpenChange,
+}) {
+  const [searchVal, setSearchVal] = useState("");
+  const selectedValues = Array.isArray(value) ? value.map(String) : [];
+
+  const filteredOptions = searchVal.trim()
+    ? fieldItem.options?.filter((option) =>
+        option.label.toLowerCase().includes(searchVal.toLowerCase())
+      )
+    : fieldItem.options;
+
+  const toggleOption = (optionValue) => {
+    const normalizedValue = String(optionValue);
+    const nextValues = selectedValues.includes(normalizedValue)
+      ? selectedValues.filter((item) => item !== normalizedValue)
+      : [...selectedValues, normalizedValue];
+    onChange(nextValues);
+  };
+
+  return (
+    <Popover
+      open={isOpen}
+      onOpenChange={(open) => {
+        onOpenChange(open);
+        if (!open) setSearchVal("");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={isOpen}
+          className={cn(
+            "h-auto min-h-10 w-full justify-between font-normal text-left",
+            hasError && "border-destructive text-destructive"
+          )}
+        >
+          <span className="flex flex-wrap gap-1">
+            {selectedValues.length > 0
+              ? selectedValues.map((selectedValue) => {
+                  const option = fieldItem.options?.find(
+                    (item) => String(item.value) === selectedValue
+                  );
+                  return (
+                    <Badge key={selectedValue} variant="secondary">
+                      {option?.label || selectedValue}
+                    </Badge>
+                  );
+                })
+              : `Select ${fieldItem.label}...`}
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[var(--radix-popover-trigger-width)] p-0"
+        align="start"
+      >
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder={`Search ${fieldItem.label}...`}
+            value={searchVal}
+            onValueChange={setSearchVal}
+          />
+          <CommandList>
+            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandGroup>
+              {filteredOptions?.map((option) => {
+                const optionValue = String(option.value);
+                const isSelected = selectedValues.includes(optionValue);
+
+                return (
+                  <CommandItem
+                    key={optionValue}
+                    value={optionValue}
+                    onSelect={() => toggleOption(optionValue)}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        isSelected ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {option.label}
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           </CommandList>
         </Command>
@@ -302,6 +404,33 @@ const AddPage = ({
                     rules={{ required: fieldItem.required }}
                     render={({ field: { onChange, value } }) => (
                       <ComboboxField
+                        fieldItem={fieldItem}
+                        value={value}
+                        onChange={onChange}
+                        hasError={!!errors[fieldItem.name]}
+                        isOpen={openCombobox[fieldItem.name] || false}
+                        onOpenChange={(isOpen) =>
+                          setOpenCombobox((prev) => ({
+                            ...prev,
+                            [fieldItem.name]: isOpen,
+                          }))
+                        }
+                      />
+                    )}
+                  />
+                ) : fieldItem.type === "multi-select" ? (
+                  <Controller
+                    name={fieldItem.name}
+                    control={control}
+                    defaultValue={initialData?.[fieldItem.name] ?? []}
+                    rules={{
+                      validate: (selectedValues) =>
+                        !fieldItem.required ||
+                        (Array.isArray(selectedValues) &&
+                          selectedValues.length > 0),
+                    }}
+                    render={({ field: { onChange, value } }) => (
+                      <MultiSelectField
                         fieldItem={fieldItem}
                         value={value}
                         onChange={onChange}

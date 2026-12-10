@@ -19,8 +19,21 @@ export default function SectionForm() {
     url: "/super_admin/sections/lists",
   });
 
-  const initialData = initialFromState || data?.data?.section;
-  const themes = themesData?.data?.themes || [];
+  const section = initialFromState || data?.data?.section;
+  const themes = Array.isArray(themesData?.data?.themes)
+    ? themesData.data.themes
+    : Array.isArray(themesData?.data)
+      ? themesData.data
+      : [];
+  const initialData = section
+    ? {
+        ...section,
+        theme_ids:
+          section.theme_ids ||
+          section.themes?.map((theme) => theme.id) ||
+          (section.theme?.id ? [section.theme.id] : []),
+      }
+    : undefined;
 
   const fields = [
     {
@@ -30,10 +43,11 @@ export default function SectionForm() {
       placeholder: "hero_banner",
     },
     {
-      name: "theme_id",
-      label: "Theme",
-      type: "select",
+      name: "theme_ids",
+      label: "Themes",
+      type: "multi-select",
       required: true,
+      fullWidth: true,
       options: themes.map((theme) => ({
         value: theme.id,
         label: theme.name,
@@ -57,7 +71,7 @@ export default function SectionForm() {
       initialData={initialData}
       transformPayload={(values) => ({
         name: values.name,
-        theme_id: values.theme_id,
+        theme_ids: values.theme_ids,
         status: Boolean(values.status),
       })}
       onSuccessAction={() => navigate("/sections")}
