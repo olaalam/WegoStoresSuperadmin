@@ -392,7 +392,7 @@ function loadGoogleIdentity() {
 
   googleIdentityPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
+    script.src = "https://accounts.google.com/gsi/client?hl=en";
     script.async = true;
     script.defer = true;
     script.onload = () => {
@@ -721,10 +721,12 @@ export default function LandingPage() {
         });
         googleIdentity.renderButton(buttonElement, {
           type: "standard",
-          theme: "filled_black",
+          theme: "outline",
           size: "large",
           text: "signup_with",
           shape: "rectangular",
+          logo_alignment: "left",
+          locale: "en",
           width: Math.min(400, buttonElement.clientWidth || 400),
         });
         setIsGoogleReady(true);
@@ -1614,7 +1616,7 @@ export default function LandingPage() {
                         ref={googleButtonRef}
                         aria-label="Sign up with Google"
                         className={cn(
-                          "flex min-h-11 justify-center",
+                          "flex min-h-11 w-full justify-center",
                           isGoogleLoading && "pointer-events-none opacity-60"
                         )}
                       />
@@ -1639,9 +1641,9 @@ export default function LandingPage() {
                           Finish sign up with Google
                         </Button>
                       )}
-                      <p className="text-center text-xs text-slate-500">
+                      {/* <p className="text-center text-xs text-slate-500">
                         Fill in Store Name, Phone and Subdomain first. No password needed.
-                      </p>
+                      </p> */}
                     </div>
                   </div>
                 )}
