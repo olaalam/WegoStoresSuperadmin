@@ -841,7 +841,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a href="#signup" className="hidden sm:block">
+            <a href="#signup" className=" sm:block">
               <Button
                 variant="outline"
                 className="rounded-xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white font-semibold cursor-pointer"
