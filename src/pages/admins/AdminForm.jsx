@@ -20,10 +20,14 @@ export default function AdminForm() {
     { name: "name", label: "Name", required: true, placeholder: "Super Admin" },
     {
       name: "email",
-      label: "Email",
+      label: "Sign-in email",
       type: "email",
       required: true,
       placeholder: "admin@wegostores.com",
+      fullWidth: true,
+      copyable: true,
+      helpText:
+        "This email will be used to sign in to the admin dashboard. Make sure it is valid and accessible.",
     },
     {
       name: "password",
@@ -36,7 +40,8 @@ export default function AdminForm() {
 
   return (
     <AddPage
-      title="Admin"
+      title="Admin Account"
+      description="Create secure dashboard access for an administrator."
       apiUrl="/super_admin/admins"
       queryKey="admins"
       method={id ? "PUT" : "POST"}

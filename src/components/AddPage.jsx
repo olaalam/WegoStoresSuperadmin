@@ -12,7 +12,15 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Loader2, Save, Check, ChevronsUpDown } from "lucide-react";
+import {
+  Loader2,
+  Save,
+  Check,
+  ChevronsUpDown,
+  Copy,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   Popover,
@@ -29,6 +37,7 @@ import {
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 function ComboboxField({
   fieldItem,
@@ -229,6 +238,7 @@ const AddPage = ({
   transformPayload,
   bypassIdInEdit = false,
   useFormData = false,
+  description = "Fill in the required details below.",
 }) => {
   const isEdit =
     method?.toUpperCase() === "PUT" ||
@@ -244,8 +254,10 @@ const AddPage = ({
     handleSubmit,
     register,
     reset,
+    watch,
     formState: { errors },
   } = formMethods;
+  const [copiedField, setCopiedField] = useState("");
 
   const invalidateKeys = queryKey
     ? Array.isArray(queryKey)
@@ -368,6 +380,21 @@ const AddPage = ({
   };
 
   const isLoading = postMutation.isPending || updateMutation.isPending;
+  const formValues = watch();
+
+  const copyFieldValue = async (fieldItem) => {
+    const value = formValues[fieldItem.name];
+    if (!value) return;
+
+    try {
+      await navigator.clipboard.writeText(String(value));
+      setCopiedField(fieldItem.name);
+      toast.success(`${fieldItem.label} copied`);
+      window.setTimeout(() => setCopiedField(""), 1800);
+    } catch {
+      toast.error("Could not copy. Please copy it manually.");
+    }
+  };
 
   return (
     <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
@@ -375,7 +402,7 @@ const AddPage = ({
         <CardTitle className="text-2xl font-extrabold tracking-tight capitalize bg-gradient-to-r from-neutral-950 via-zinc-700 to-zinc-500 dark:from-white dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
           {isEdit ? `Edit ${title}` : `Add ${title}`}
         </CardTitle>
-        <CardDescription>Fill in the required details below.</CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -518,26 +545,57 @@ const AddPage = ({
                     )}
                   />
                 ) : (
-                  <Input
-                    id={fieldItem.name}
-                    type={fieldItem.type || "text"}
-                    placeholder={fieldItem.placeholder}
-                    step={fieldItem.type === "number" ? "any" : undefined}
-                    {...register(fieldItem.name, {
-                      required: fieldItem.required,
-                      valueAsNumber: fieldItem.type === "number",
-                      onChange: (e) => fieldItem.onChange?.(e.target.value),
-                    })}
-                    className={
-                      errors[fieldItem.name] ? "border-destructive" : ""
-                    }
-                  />
+                  <div className="relative">
+                    {fieldItem.type === "email" && (
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    )}
+                    <Input
+                      id={fieldItem.name}
+                      type={fieldItem.type || "text"}
+                      placeholder={fieldItem.placeholder}
+                      step={fieldItem.type === "number" ? "any" : undefined}
+                      {...register(fieldItem.name, {
+                        required: fieldItem.required,
+                        valueAsNumber: fieldItem.type === "number",
+                        onChange: (e) => fieldItem.onChange?.(e.target.value),
+                      })}
+                      className={cn(
+                        fieldItem.type === "email" && "pl-10",
+                        fieldItem.copyable && "pr-12",
+                        errors[fieldItem.name] && "border-destructive"
+                      )}
+                    />
+                    {fieldItem.copyable && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={!formValues[fieldItem.name]}
+                        onClick={() => copyFieldValue(fieldItem)}
+                        className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 rounded-md text-muted-foreground hover:text-foreground"
+                        aria-label={`Copy ${fieldItem.label}`}
+                        title={`Copy ${fieldItem.label}`}
+                      >
+                        {copiedField === fieldItem.name ? (
+                          <Check className="h-4 w-4 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </Button>
+                    )}
+                  </div>
                 )}
 
                 {errors[fieldItem.name] && (
                   <p className="text-destructive text-xs">
                     This field is required
                   </p>
+                )}
+                {fieldItem.helpText && (
+                  <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <p>{fieldItem.helpText}</p>
+                  </div>
                 )}
               </div>
             ))}
